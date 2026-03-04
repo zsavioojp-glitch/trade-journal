@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0b0f14;
+    color: #e0e6ed;
+    font-family: 'Noto Sans Thai', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+
+  .container { max-width: 480px; margin: 0 auto; }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: #f0b429;
+    margin-bottom: 4px;
+  }
+  .header .date {
+    font-size: 12px;
+    color: #4d5a6a;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: #131b24;
+    border: 1px solid #1e2d3d;
+    border-radius: 8px;
+    padding: 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.today::after  { background: #f0b429; }
+  .card.total::after  { background: #00e676; }
+  .card.cap::after    { background: #4fc3f7; }
+  .card.roi::after    { background: #ce93d8; }
+
+  .card-label {
+    font-size: 10px;
+    color: #4d5a6a;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gold   { color: #f0b429; }
+  .green  { color: #00e676; }
+  .blue   { color: #4fc3f7; }
+  .purple { color: #ce93d8; }
+  .red    { color: #ff3d57; }
+
+  .card-sub {
+    font-size: 10px;
+    color: #4d5a6a;
+    margin-top: 5px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .form-card {
+    background: #131b24;
+    border: 1px solid #1e2d3d;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #4d5a6a;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:#1e2d3d; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #4d5a6a;
+    font-family: 'Space Mono', monospace;
+  }
+
+  input {
+    background: #0b0f14;
+    border: 1px solid #1e2d3d;
+    border-radius: 6px;
+    color: #e0e6ed;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    padding: 11px 12px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  input:focus { border-color: #f0b429; }
+
+  .preview {
+    background: #0b0f14;
+    border: 1px solid #1e2d3d;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .preview-label { font-size: 11px; color: #4d5a6a; font-family: 'Space Mono', monospace; }
+  .preview-value { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
+
+  .btn-save {
+    width: 100%;
+    padding: 14px;
+    background: #f0b429;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-save:hover { background: #ffd666; transform: translateY(-1px); }
+  .btn-save:active { transform: translateY(0); }
+
+  .history-card {
+    background: #131b24;
+    border: 1px solid #1e2d3d;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .history-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid #1e2d3d;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #4d5a6a;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .history-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid #1e2d3d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item:hover { background: rgba(255,255,255,0.015); }
+
+  .h-date { font-family: 'Space Mono', monospace; font-size: 11px; color: #8b949e; }
+  .h-note { font-size: 12px; color: #4d5a6a; margin-top: 2px; }
+  .h-pnl  { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; text-align:right; }
+  .h-cap  { font-size: 10px; color: #4d5a6a; text-align: right; margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+  .btn-del {
+    background: none;
+    border: 1px solid #1e2d3d;
+    color: #4d5a6a;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    margin-left: 10px;
+    transition: all 0.15s;
+  }
+  .btn-del:hover { border-color: #ff3d57; color: #ff3d57; }
+
+  .empty {
+    padding: 32px;
+    text-align: center;
+    color: #4d5a6a;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    background: #131b24;
+    border: 1px solid #00e676;
+    color: #00e676;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 10px 18px;
+    border-radius: 6px;
+    z-index: 99;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .chart-card {
+    background: #131b24;
+    border: 1px solid #1e2d3d;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .chart-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .chart-tab {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid #1e2d3d;
+    color: #4d5a6a;
+    background: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chart-tab.active { border-color: #f0b429; color: #f0b429; }
+
+  canvas { display: block; width: 100% !important; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>TRADE JOURNAL</h1>
+    <div class="date" id="today-label">—</div>
+  </div>
+
+  <div class="cards">
+    <div class="card today">
+      <div class="card-label">กำไรวันนี้</div>
+      <div class="card-value gold" id="d-today">฿0</div>
+      <div class="card-sub" id="d-today-pct">—</div>
+    </div>
+    <div class="card total">
+      <div class="card-label">กำไรสะสม</div>
+      <div class="card-value green" id="d-total">฿0</div>
+      <div class="card-sub" id="d-count">0 รายการ</div>
+    </div>
+    <div class="card cap">
+      <div class="card-label">ทุนรวมทั้งหมด</div>
+      <div class="card-value blue" id="d-cap">฿0</div>
+      <div class="card-sub">ที่ใช้ไปทั้งหมด</div>
+    </div>
+    <div class="card roi">
+      <div class="card-label">ROI รวม</div>
+      <div class="card-value purple" id="d-roi">0%</div>
+      <div class="card-sub">กำไร / ทุนรวม</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="section-label">บันทึก TRADE</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>วันที่</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label>ทุน (฿)</label>
+        <input type="number" id="f-cap" placeholder="7000" oninput="calcPrev()">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ได้กลับมา (฿)</label>
+        <input type="number" id="f-ret" placeholder="7750" oninput="calcPrev()">
+      </div>
+      <div class="form-group">
+        <label>หมายเหตุ</label>
+        <input type="text" id="f-note" placeholder="BTC, GOLD...">
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="preview-label">กำไร / ขาดทุน</div>
+      <div class="preview-value" id="prev-val" style="color:#4d5a6a">—</div>
+    </div>
+
+    <button class="btn-save" onclick="save()">+ บันทึก</button>
+  </div>
+
+  <div class="chart-card">
+    <div class="section-label">กราฟสรุป</div>
+    <div class="chart-tabs">
+      <button class="chart-tab active" onclick="switchChart('equity',this)">กำไรสะสม</button>
+      <button class="chart-tab" onclick="switchChart('daily',this)">รายวัน</button>
+      <button class="chart-tab" onclick="switchChart('pct',this)">% ต่อทุน</button>
+    </div>
+    <canvas id="mainChart" height="180"></canvas>
+    <div id="chart-empty" class="empty" style="display:none;padding:24px">ยังไม่มีข้อมูล</div>
+  </div>
+
+  <div class="history-card">
+    <div class="history-head">
+      <span>ประวัติทั้งหมด</span>
+      <span id="hist-count">0 รายการ</span>
+    </div>
+    <div id="history-list">
+      <div class="empty">ยังไม่มีรายการ</div>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  let records = JSON.parse(localStorage.getItem('tj_simple') || '[]');
+
+  function todayTH() {
+    return new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Bangkok'})).toISOString().split('T')[0];
+  }
+
+  const TODAY = todayTH();
+  document.getElementById('today-label').textContent =
+    new Date(TODAY + 'T12:00:00').toLocaleDateString('th-TH', {year:'numeric', month:'long', day:'numeric'});
+  document.getElementById('f-date').value = TODAY;
+
+  function baht(n) {
+    return '฿' + Math.abs(n).toLocaleString('th-TH', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function calcPrev() {
+    const cap = parseFloat(document.getElementById('f-cap').value);
+    const ret = parseFloat(document.getElementById('f-ret').value);
+    const el  = document.getElementById('prev-val');
+    if (!isNaN(cap) && !isNaN(ret)) {
+      const pnl = ret - cap;
+      const pct = cap > 0 ? (pnl/cap*100).toFixed(2) : 0;
+      el.textContent = (pnl >= 0 ? '+' : '-') + baht(pnl) + '  (' + (pnl >= 0 ? '+' : '') + pct + '%)';
+      el.style.color = pnl >= 0 ? '#00e676' : '#ff3d57';
+    } else {
+      el.textContent = '—';
+      el.style.color = '#4d5a6a';
+    }
+  }
+
+  function save() {
+    const cap  = parseFloat(document.getElementById('f-cap').value);
+    const ret  = parseFloat(document.getElementById('f-ret').value);
+    const date = document.getElementById('f-date').value;
+    const note = document.getElementById('f-note').value.trim();
+    if (!cap || !ret || !date) { toast('⚠ กรอกให้ครบ', '#ff3d57'); return; }
+
+    records.unshift({ id: Date.now(), date, cap, ret, pnl: ret - cap, note });
+    localStorage.setItem('tj_simple', JSON.stringify(records));
+    document.getElementById('f-cap').value = '';
+    document.getElementById('f-ret').value = '';
+    document.getElementById('f-note').value = '';
+    document.getElementById('prev-val').textContent = '—';
+    document.getElementById('prev-val').style.color = '#4d5a6a';
+    render();
+    drawChart();
+    toast('✓ บันทึกแล้ว');
+  }
+
+  function del(id) {
+    records = records.filter(r => r.id !== id);
+    localStorage.setItem('tj_simple', JSON.stringify(records));
+    render();
+    drawChart();
+  }
+
+  function render() {
+    const todayRecs  = records.filter(r => r.date === TODAY);
+    const todayPnl   = todayRecs.reduce((s,r) => s + r.pnl, 0);
+    const todayCap   = todayRecs.reduce((s,r) => s + r.cap, 0);
+    const totalPnl   = records.reduce((s,r) => s + r.pnl, 0);
+    const totalCap   = records.reduce((s,r) => s + r.cap, 0);
+    const roi        = totalCap > 0 ? (totalPnl/totalCap*100).toFixed(2) : 0;
+
+    // วันนี้
+    const tEl = document.getElementById('d-today');
+    tEl.textContent = (todayPnl >= 0 ? '+' : '-') + baht(todayPnl);
+    tEl.className   = 'card-value ' + (todayPnl >= 0 ? 'gold' : 'red');
+    document.getElementById('d-today-pct').textContent =
+      todayCap > 0 ? (todayPnl/todayCap*100).toFixed(2) + '% ของทุนวันนี้' : '—';
+
+    // สะสม
+    const ttEl = document.getElementById('d-total');
+    ttEl.textContent = (totalPnl >= 0 ? '+' : '-') + baht(totalPnl);
+    ttEl.className   = 'card-value ' + (totalPnl >= 0 ? 'green' : 'red');
+    document.getElementById('d-count').textContent = records.length + ' รายการ';
+
+    document.getElementById('d-cap').textContent = baht(totalCap);
+
+    const rEl = document.getElementById('d-roi');
+    rEl.textContent = (roi >= 0 ? '+' : '') + roi + '%';
+    rEl.className   = 'card-value ' + (roi >= 0 ? 'purple' : 'red');
+
+    document.getElementById('hist-count').textContent = records.length + ' รายการ';
+
+    const list = document.getElementById('history-list');
+    if (!records.length) { list.innerHTML = '<div class="empty">ยังไม่มีรายการ</div>'; return; }
+
+    list.innerHTML = records.map(r => {
+      const pct   = r.cap > 0 ? (r.pnl/r.cap*100).toFixed(2) : 0;
+      const color = r.pnl >= 0 ? '#00e676' : '#ff3d57';
+      const label = new Date(r.date+'T12:00:00').toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'2-digit'});
+      return `<div class="history-item">
+        <div>
+          <div class="h-date">${label}</div>
+          ${r.note ? `<div class="h-note">${r.note}</div>` : ''}
+        </div>
+        <div style="display:flex;align-items:center">
+          <div>
+            <div class="h-pnl" style="color:${color}">${r.pnl >= 0 ? '+' : '-'}${baht(r.pnl)}</div>
+            <div class="h-cap">ทุน ${baht(r.cap)} · ${r.pnl >= 0 ? '+' : ''}${pct}%</div>
+          </div>
+          <button class="btn-del" onclick="del(${r.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function toast(msg, color='#00e676') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.borderColor = color; t.style.color = color;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  let currentChart = 'equity';
+  render();
+  drawChart();
+
+  function switchChart(type, btn) {
+    currentChart = type;
+    document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    drawChart();
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById('mainChart');
+    const emptyEl = document.getElementById('chart-empty');
+
+    // Group by date, sum pnl per day
+    const dayMap = {};
+    [...records].reverse().forEach(r => {
+      dayMap[r.date] = (dayMap[r.date] || { pnl: 0, cap: 0 });
+      dayMap[r.date].pnl += r.pnl;
+      dayMap[r.date].cap += r.cap;
+    });
+    const days = Object.keys(dayMap).sort();
+
+    if (days.length === 0) {
+      canvas.style.display = 'none';
+      emptyEl.style.display = 'block';
+      return;
+    }
+    canvas.style.display = 'block';
+    emptyEl.style.display = 'none';
+
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.parentElement.clientWidth - 40;
+    const H = 180;
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    let values = [];
+    if (currentChart === 'equity') {
+      let cum = 0;
+      values = days.map(d => { cum += dayMap[d].pnl; return cum; });
+    } else if (currentChart === 'daily') {
+      values = days.map(d => dayMap[d].pnl);
+    } else {
+      values = days.map(d => dayMap[d].cap > 0 ? (dayMap[d].pnl / dayMap[d].cap * 100) : 0);
+    }
+
+    const pad = { t: 16, b: 36, l: 8, r: 8 };
+    const cW = W - pad.l - pad.r;
+    const cH = H - pad.t - pad.b;
+    const minV = Math.min(...values, 0);
+    const maxV = Math.max(...values, 0);
+    const range = maxV - minV || 1;
+
+    const px = i => pad.l + (i / Math.max(values.length - 1, 1)) * cW;
+    const py = v => pad.t + cH - ((v - minV) / range) * cH;
+    const zeroY = py(0);
+
+    // Grid + zero line
+    ctx.strokeStyle = '#1e2d3d';
+    ctx.lineWidth = 1;
+    [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+      const y = pad.t + f * cH;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cW, y); ctx.stroke();
+    });
+
+    // Zero line highlight
+    ctx.strokeStyle = '#2a3f55';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, zeroY); ctx.lineTo(pad.l + cW, zeroY); ctx.stroke();
+
+    const isPos = values[values.length - 1] >= 0;
+    const mainColor = isPos ? '#00e676' : '#ff3d57';
+
+    if (currentChart === 'equity' || currentChart === 'pct') {
+      // Area chart
+      const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + cH);
+      grad.addColorStop(0, isPos ? 'rgba(0,230,118,0.25)' : 'rgba(255,61,87,0.25)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.beginPath();
+      ctx.moveTo(px(0), py(values[0]));
+      values.forEach((v, i) => { if (i > 0) ctx.lineTo(px(i), py(v)); });
+      ctx.lineTo(px(values.length - 1), zeroY);
+      ctx.lineTo(px(0), zeroY);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(px(0), py(values[0]));
+      values.forEach((v, i) => { if (i > 0) ctx.lineTo(px(i), py(v)); });
+      ctx.strokeStyle = mainColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Dots
+      values.forEach((v, i) => {
+        ctx.beginPath();
+        ctx.arc(px(i), py(v), 3, 0, Math.PI * 2);
+        ctx.fillStyle = mainColor;
+        ctx.fill();
+      });
+
+    } else {
+      // Bar chart for daily
+      const barW = Math.max(cW / values.length * 0.6, 4);
+      values.forEach((v, i) => {
+        const x = px(i) - barW / 2;
+        const color = v >= 0 ? '#00e676' : '#ff3d57';
+        const bH = Math.abs((v / range) * cH) || 2;
+        const y = v >= 0 ? py(v) : zeroY;
+        ctx.fillStyle = color + '99';
+        ctx.fillRect(x, y, barW, bH);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, barW, bH);
+      });
+    }
+
+    // X-axis labels
+    ctx.fillStyle = '#4d5a6a';
+    ctx.font = `${9 * dpr / dpr}px Space Mono`;
+    ctx.textAlign = 'center';
+    const step = Math.max(1, Math.floor(days.length / 5));
+    days.forEach((d, i) => {
+      if (i % step === 0 || i === days.length - 1) {
+        const label = new Date(d + 'T12:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+        ctx.fillText(label, px(i), H - 8);
+      }
+    });
+
+    // Last value label
+    const last = values[values.length - 1];
+    const unit = currentChart === 'pct' ? '%' : '฿';
+    const sign = last >= 0 ? '+' : '';
+    ctx.fillStyle = mainColor;
+    ctx.font = `bold 11px Space Mono`;
+    ctx.textAlign = 'right';
+    ctx.fillText(sign + (currentChart === 'pct' ? last.toFixed(2) : Math.round(last).toLocaleString()) + unit, W - pad.r, py(last) - 6);
+  }
+
+  window.addEventListener('resize', drawChart);
+</script>
+</body>
+</html>
